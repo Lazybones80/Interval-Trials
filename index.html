@@ -1,0 +1,1247 @@
+?<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guitar Diatonic Interval Mastery Trainer</title>
+<link rel="manifest" href="./manifest.json?v=3">
+<link rel="icon" type="image/x-icon" href="./interval-practical.ico?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3">
+<meta name="theme-color" content="#181c26">
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #181c26;
+    --panel-alt: #212634;
+    --border: #2e3548;
+    --text: #e8ecf4;
+    --muted: #949eb5;
+    --accent: #3b82f6;
+    --major: #38bdf8;
+    --minor: #fb923c;
+    --perfect: #34d399;
+    --dim: #f43f5e;
+    --root: #facc15;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.3px;
+  }
+  header p {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s;
+  }
+  .tabs:hover {
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+  .tab-btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wheel-hint {
+    font-size: 0.68rem;
+    color: var(--accent);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  select, button.action-btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  select:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  }
+  select:focus, button.action-btn:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  button.action-btn {
+    font-weight: 600;
+  }
+  button.action-btn:hover {
+    background: #2a3142;
+    border-color: var(--accent);
+  }
+  button.primary-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary-btn:hover {
+    background: #2563eb;
+  }
+  .sequence-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .sequence-bar:hover {
+    border-color: rgba(59, 130, 246, 0.5);
+  }
+  .seq-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .seq-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scroll-badge {
+    font-size: 0.72rem;
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .seq-formula {
+    font-family: monospace;
+    background: var(--panel-alt);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--root);
+  }
+  .degree-cards {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 720px) {
+    .degree-cards { grid-template-columns: repeat(4, 1fr); }
+  }
+  .deg-card {
+    background: var(--panel-alt);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+    user-select: none;
+  }
+  .deg-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+  .deg-card.active {
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(255,255,255,0.18);
+  }
+  .deg-num { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+  .deg-qual { font-size: 1.05rem; font-weight: 800; margin: 2px 0; }
+  .deg-notes { font-size: 0.8rem; color: var(--text); }
+  .q-M { color: var(--major); }
+  .q-m { color: var(--minor); }
+  .q-P { color: var(--perfect); }
+  .q-dim, .q-aug { color: var(--dim); }
+
+  .fretboard-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    overflow-x: auto;
+    margin-bottom: 18px;
+  }
+  svg#fretboard {
+    display: block;
+    min-width: 960px;
+    width: 100%;
+    height: auto;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .mode-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .hidden { display: none !important; }
+  .quiz-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .quiz-prompt {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .quiz-feedback {
+    font-weight: 700;
+    min-height: 24px;
+  }
+  .stats-row {
+    display: flex;
+    gap: 18px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .progression-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s;
+  }
+  .progression-grid:hover {
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+  .prog-step {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    min-width: 90px;
+    text-align: center;
+    user-select: none;
+  }
+  .prog-step.active {
+    border-color: var(--root);
+    background: #2a2f3d;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Guitar Diatonic Interval Mastery Trainer</h1>
+    <p>Hover over any dropdown list, tab row, or step button row and scroll your mouse wheel to cycle through items</p>
+  </div>
+  <div class="tabs" id="modeTabs" title="Scroll mouse wheel here to cycle practice modes">
+    <button class="tab-btn active" data-mode="explore">1. Sequence Explorer</button>
+    <button class="tab-btn" data-mode="quiz-shape">2. Shape &amp; Quality Drill</button>
+    <button class="tab-btn" data-mode="quiz-fret">3. Fretboard Spotter</button>
+    <button class="tab-btn" data-mode="quiz-ear">4. Ear Trainer</button>
+    <button class="tab-btn" data-mode="prog">5. Riff &amp; Progression Lab</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <div class="control-group">
+      <label for="keySelect">Key <span class="wheel-hint">⇅ scroll</span></label>
+      <select id="keySelect" title="Hover & scroll wheel to cycle keys"></select>
+    </div>
+    <div class="control-group">
+      <label for="scaleSelect">Scale Type <span class="wheel-hint">⇅ scroll</span></label>
+      <select id="scaleSelect" title="Hover & scroll wheel to cycle scales">
+        <option value="major">Major (Ionian)</option>
+        <option value="minor">Natural Minor (Aeolian)</option>
+        <option value="dorian">Dorian</option>
+        <option value="mixolydian">Mixolydian</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="intervalSelect">Interval Type <span class="wheel-hint">⇅ scroll</span></label>
+      <select id="intervalSelect" title="Hover & scroll wheel to cycle intervals">
+        <option value="3">3rds (M / m)</option>
+        <option value="6">6ths (M / m)</option>
+        <option value="5">5ths (P / b5)</option>
+        <option value="4">4ths (P / #4)</option>
+        <option value="2">2nds (M / m)</option>
+        <option value="7">7ths (Maj7 / b7)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="stringSetSelect">String Pair <span class="wheel-hint">⇅ scroll</span></label>
+      <select id="stringSetSelect" title="Hover & scroll wheel to cycle string pairs">
+        <option value="4-3">Strings 4 &amp; 3 (D – G)</option>
+        <option value="5-4">Strings 5 &amp; 4 (A – D)</option>
+        <option value="6-5">Strings 6 &amp; 5 (E – A)</option>
+        <option value="3-2">Strings 3 &amp; 2 (G – B Warp!)</option>
+        <option value="2-1">Strings 2 &amp; 1 (B – e)</option>
+        <option value="5-3">Strings 5 &amp; 3 (A – G Skip)</option>
+        <option value="4-2">Strings 4 &amp; 2 (D – B Skip)</option>
+        <option value="3-1">Strings 3 &amp; 1 (G – e Skip)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="playStyleSelect">Playback Style <span class="wheel-hint">⇅ scroll</span></label>
+      <select id="playStyleSelect" title="Hover & scroll wheel to cycle playback styles">
+        <option value="harmonic">Harmonic (Together)</option>
+        <option value="asc">Melodic (Low → High)</option>
+        <option value="desc">Melodic (High → Low)</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Audio / Walk</label>
+      <div style="display:flex; gap:6px;">
+        <button id="playCurrentBtn" class="action-btn primary-btn" style="flex:1;">▶ Play</button>
+        <button id="walkScaleBtn" class="action-btn" style="flex:1;">Walk 1–7</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sequence-bar" id="sequenceBar" title="Hover over the step buttons and scroll your mouse wheel to cycle Steps 1–7">
+    <div class="seq-header">
+      <div class="seq-title">
+        <span id="seqTitle">Diatonic 3rds in G Major</span>
+        <span class="scroll-badge">⇅ Hover &amp; Scroll Steps 1–7</span>
+      </div>
+      <div class="seq-formula" id="seqFormula">Sequence: M – m – m – M – M – m – m</div>
+    </div>
+    <div class="degree-cards" id="degreeCards"></div>
+  </div>
+
+  <div class="fretboard-wrap">
+    <svg id="fretboard" viewBox="0 0 1040 240"></svg>
+    <div class="legend">
+      <span><i class="dot-swatch" style="background:var(--root);"></i> Active Lower Note (Scale Degree)</span>
+      <span><i class="dot-swatch" style="background:var(--major);"></i> Major Interval Target</span>
+      <span><i class="dot-swatch" style="background:var(--minor);"></i> Minor Interval Target</span>
+      <span><i class="dot-swatch" style="background:var(--perfect);"></i> Perfect Interval Target</span>
+      <span><i class="dot-swatch" style="background:var(--dim);"></i> Tritone (b5 / #4) Target</span>
+      <span><i class="dot-swatch" style="background:#475569;"></i> Other Scale Notes on Active Strings</span>
+    </div>
+  </div>
+
+  <!-- Mode 1: Explorer Info -->
+  <div class="mode-panel" id="panel-explore">
+    <strong>How to Practice Here:</strong>
+    <ul style="margin:8px 0 0; padding-left:20px; color:var(--muted); font-size:0.9rem;">
+      <li><strong>Hover &amp; Scroll Anywhere:</strong> Place your mouse pointer over <em>any</em> dropdown selector (Key, Scale, Interval, String Pair, Playback), the top <em>Mode Tabs</em>, the <em>Step 1–7 buttons</em>, or the <em>Progression Chord buttons</em> and roll your mouse wheel to cycle smoothly through every item in the list.</li>
+      <li>Click any of the <strong>7 Scale Degree cards</strong> above (or press keys <strong>1–7</strong> on your keyboard, <strong>Space</strong> to replay) to see how your fingers morph between Major and Minor grips.</li>
+      <li>Switch the <strong>String Pair</strong> to <em>Strings 3 &amp; 2 (G – B)</em> or <em>Strings 4 &amp; 2 (D – B)</em> to visually see how the B-string tuning shifts the top note 1 fret higher.</li>
+    </ul>
+  </div>
+
+  <!-- Mode 2: Shape & Quality Drill -->
+  <div class="mode-panel hidden" id="panel-quiz-shape">
+    <div class="quiz-box">
+      <div class="stats-row">
+        <span>Score: <strong id="qShapeScore">0</strong> / <strong id="qShapeTotal">0</strong></span>
+        <span>Streak: <strong id="qShapeStreak">0</strong></span>
+      </div>
+      <div class="quiz-prompt" id="qShapePrompt">Look at the highlighted dyad on the fretboard. What interval quality is shown?</div>
+      <div class="quiz-options" id="qShapeOptions"></div>
+      <div class="quiz-feedback" id="qShapeFeedback"></div>
+      <div><button class="action-btn primary-btn" id="qShapeNext">Next Shape →</button></div>
+    </div>
+  </div>
+
+  <!-- Mode 3: Fretboard Spotter -->
+  <div class="mode-panel hidden" id="panel-quiz-fret">
+    <div class="quiz-box">
+      <div class="stats-row">
+        <span>Score: <strong id="qFretScore">0</strong> / <strong id="qFretTotal">0</strong></span>
+        <span>Streak: <strong id="qFretStreak">0</strong></span>
+      </div>
+      <div class="quiz-prompt" id="qFretPrompt">Click the correct target fret on the upper string to complete the interval!</div>
+      <div class="quiz-feedback" id="qFretFeedback"></div>
+      <div><button class="action-btn primary-btn" id="qFretNext">New Target →</button></div>
+    </div>
+  </div>
+
+  <!-- Mode 4: Ear Trainer -->
+  <div class="mode-panel hidden" id="panel-quiz-ear">
+    <div class="quiz-box">
+      <div class="stats-row">
+        <span>Score: <strong id="qEarScore">0</strong> / <strong id="qEarTotal">0</strong></span>
+        <span>Streak: <strong id="qEarStreak">0</strong></span>
+      </div>
+      <div class="quiz-prompt" id="qEarPrompt">Listen to the two-note interval and identify its quality:</div>
+      <div style="display:flex; gap:10px;">
+        <button class="action-btn" id="qEarReplay">🔊 Hear Again</button>
+        <button class="action-btn primary-btn" id="qEarNext">Next Interval →</button>
+      </div>
+      <div class="quiz-options" id="qEarOptions"></div>
+      <div class="quiz-feedback" id="qEarFeedback"></div>
+    </div>
+  </div>
+
+  <!-- Mode 5: Riff & Progression Lab -->
+  <div class="mode-panel hidden" id="panel-prog">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <strong>Diatonic Chord-Tone Harmonizer</strong>
+        <div style="font-size:0.85rem; color:var(--muted);">Click or hover-scroll across the chord buttons below to step through the progression.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <select id="progSelect" title="Hover & scroll wheel to cycle progressions">
+          <option value="1-4-5-1">I – IV – V – I (Classic Rock / Blues)</option>
+          <option value="1-5-6-4">I – V – vi – IV (Pop / Beatles)</option>
+          <option value="2-5-1">ii – V – I (Jazz / Soul)</option>
+          <option value="1-6-4-5">I – vi – IV – V (50s / Doo-Wop)</option>
+          <option value="1-2-3-4-5-6-7">Full Scale Ascent (1 → 7)</option>
+        </select>
+        <button class="action-btn primary-btn" id="playProgBtn">▶ Play Progression</button>
+      </div>
+    </div>
+    <div class="progression-grid" id="progGrid" title="Hover & scroll wheel to cycle chord steps"></div>
+  </div>
+</div>
+
+<script>
+const NOTES_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTES_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const FLAT_KEYS   = ['F','Bb','Eb','Ab','Db','Gb','Dm','Gm','Cm','Fm'];
+
+const STRING_TUNING = [40, 45, 50, 55, 59, 64];
+const STRING_NAMES  = ['6 (E)', '5 (A)', '4 (D)', '3 (G)', '2 (B)', '1 (e)'];
+
+const SCALES = {
+  major:      [0, 2, 4, 5, 7, 9, 11],
+  minor:      [0, 2, 3, 5, 7, 8, 10],
+  dorian:     [0, 2, 3, 5, 7, 9, 10],
+  mixolydian: [0, 2, 4, 5, 7, 9, 10]
+};
+
+const STRING_PAIRS = {
+  '6-5': [0, 1],
+  '5-4': [1, 2],
+  '4-3': [2, 3],
+  '3-2': [3, 4],
+  '2-1': [4, 5],
+  '5-3': [1, 3],
+  '4-2': [2, 4],
+  '3-1': [3, 5]
+};
+
+const INTERVAL_LABELS = {
+  1:  { code: 'm',   name: 'Minor 2nd (min2nd)' },
+  2:  { code: 'M',   name: 'Major 2nd (2nd)' },
+  3:  { code: 'm',   name: 'Minor 3rd (b3rd)' },
+  4:  { code: 'M',   name: 'Major 3rd (3rd)' },
+  5:  { code: 'P',   name: 'Perfect 4th (4th)' },
+  6:  { code: 'dim', name: 'Tritone (b5 / #4)' },
+  7:  { code: 'P',   name: 'Perfect 5th (5th)' },
+  8:  { code: 'm',   name: 'Minor 6th (b6th)' },
+  9:  { code: 'M',   name: 'Major 6th (6th)' },
+  10: { code: 'm',   name: 'Minor 7th (b7th)' },
+  11: { code: 'M',   name: 'Major 7th (Maj7th)' }
+};
+
+let state = {
+  mode: 'explore',
+  key: 'G',
+  scale: 'major',
+  intervalStep: 3,
+  stringPair: '4-3',
+  playStyle: 'harmonic',
+  activeDegree: 0,
+  activeProgIndex: 0,
+  walkTimer: null
+};
+
+// Web Audio synthesizer
+let audioCtx = null, masterComp = null;
+function getAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterComp = audioCtx.createDynamicsCompressor();
+    masterComp.threshold.value = -18;
+    masterComp.ratio.value = 6;
+    masterComp.connect(audioCtx.destination);
+  }
+  return audioCtx;
+}
+['pointerdown','keydown'].forEach(ev => window.addEventListener(ev, () => { const c = getAudio(); if (c.state === 'suspended') c.resume(); }, { once: true }));
+
+function playMidiNote(midi, delay = 0, duration = 0.75) {
+  const ctx = getAudio();
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(() => playMidiNote(midi, delay, duration));
+    return;
+  }
+  const now = ctx.currentTime + delay + 0.015;
+  const freq = 440 * Math.pow(2, (midi - 69) / 12);
+
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc1.type = 'triangle';
+  osc2.type = 'sawtooth';
+  osc1.frequency.setValueAtTime(freq, now);
+  osc2.frequency.setValueAtTime(freq, now);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1700, now);
+  filter.frequency.exponentialRampToValueAtTime(550, now + duration);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.16, now + 0.035);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  const subGain = ctx.createGain();
+  subGain.gain.value = 0.3;
+
+  osc1.connect(filter);
+  osc2.connect(subGain);
+  subGain.connect(filter);
+  filter.connect(gain);
+  gain.connect(masterComp);
+
+  osc1.start(now);
+  osc2.start(now);
+  osc1.stop(now + duration + 0.05);
+  osc2.stop(now + duration + 0.05);
+}
+
+function playDyad(midiLow, midiHigh, style = state.playStyle) {
+  if (style === 'harmonic') {
+    playMidiNote(midiLow, 0, 0.9);
+    playMidiNote(midiHigh, 0.02, 0.9);
+  } else if (style === 'asc') {
+    playMidiNote(midiLow, 0, 0.55);
+    playMidiNote(midiHigh, 0.24, 0.65);
+  } else {
+    playMidiNote(midiHigh, 0, 0.55);
+    playMidiNote(midiLow, 0.24, 0.65);
+  }
+}
+
+function noteName(pc, key = state.key) {
+  const arr = FLAT_KEYS.includes(key) ? NOTES_FLAT : NOTES_SHARP;
+  return arr[((pc % 12) + 12) % 12];
+}
+
+function getKeyRootPc() {
+  let idx = NOTES_SHARP.indexOf(state.key);
+  if (idx === -1) idx = NOTES_FLAT.indexOf(state.key);
+  return idx;
+}
+
+function computeDiatonicSet() {
+  const rootPc = getKeyRootPc();
+  const scaleOffsets = SCALES[state.scale];
+  const [lowStrIdx, highStrIdx] = STRING_PAIRS[state.stringPair];
+  const lowOpenMidi = STRING_TUNING[lowStrIdx];
+  const highOpenMidi = STRING_TUNING[highStrIdx];
+
+  let baseFret = ((rootPc - (lowOpenMidi % 12)) + 12) % 12;
+  if (baseFret === 0) baseFret = 12;
+
+  const items = [];
+  for (let d = 0; d < 7; d++) {
+    const lowOffset = scaleOffsets[d];
+    const targetDeg = (d + (state.intervalStep - 1)) % 7;
+    const octaveWrap = (d + (state.intervalStep - 1)) >= 7 ? 12 : 0;
+    const highOffset = scaleOffsets[targetDeg] + octaveWrap;
+    const semitones = highOffset - lowOffset;
+
+    let lowFret = baseFret + lowOffset;
+    if (lowFret > 15) lowFret -= 12;
+
+    const lowMidi = lowOpenMidi + lowFret;
+    const highMidi = lowMidi + semitones;
+    let highFret = highMidi - highOpenMidi;
+
+    const info = INTERVAL_LABELS[semitones] || { code: '?', name: semitones + ' st' };
+    items.push({
+      degree: d + 1,
+      lowStrIdx,
+      highStrIdx,
+      lowFret,
+      highFret,
+      lowMidi,
+      highMidi,
+      lowNote: noteName(lowMidi),
+      highNote: noteName(highMidi),
+      semitones,
+      code: info.code,
+      qualityName: info.name
+    });
+  }
+  return items;
+}
+
+function attachSelectWheelCycle(selectEl, playPreview = true) {
+  selectEl.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const len = selectEl.options.length;
+    if (!len) return;
+    const dir = e.deltaY > 0 ? 1 : -1;
+    selectEl.selectedIndex = (selectEl.selectedIndex + dir + len) % len;
+    selectEl.dispatchEvent(new Event('change'));
+    if (playPreview && state.mode === 'explore') {
+      const items = computeDiatonicSet();
+      const cur = items[state.activeDegree];
+      if (cur) playDyad(cur.lowMidi, cur.highMidi);
+    }
+  }, { passive: false });
+}
+
+function initSelectors() {
+  const keys = ['C','G','D','A','E','B','F','Bb','Eb','Ab','Db','F#'];
+  const keySel = document.getElementById('keySelect');
+  keys.forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = k;
+    if (k === state.key) opt.selected = true;
+    keySel.appendChild(opt);
+  });
+
+  keySel.addEventListener('change', e => { state.key = e.target.value; refresh(); });
+  document.getElementById('scaleSelect').addEventListener('change', e => { state.scale = e.target.value; refresh(); });
+  document.getElementById('intervalSelect').addEventListener('change', e => { state.intervalStep = parseInt(e.target.value, 10); refresh(); });
+  document.getElementById('stringSetSelect').addEventListener('change', e => { state.stringPair = e.target.value; refresh(); });
+  document.getElementById('playStyleSelect').addEventListener('change', e => { state.playStyle = e.target.value; });
+
+  document.querySelectorAll('select').forEach(sel => {
+    attachSelectWheelCycle(sel, sel.id !== 'progSelect');
+  });
+
+  const modeTabsEl = document.getElementById('modeTabs');
+  modeTabsEl.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const tabs = Array.from(modeTabsEl.querySelectorAll('.tab-btn'));
+    const curIdx = tabs.findIndex(b => b.classList.contains('active'));
+    const dir = e.deltaY > 0 ? 1 : -1;
+    const nextIdx = (curIdx + dir + tabs.length) % tabs.length;
+    tabs[nextIdx].click();
+  }, { passive: false });
+
+  const seqBarEl = document.getElementById('sequenceBar');
+  seqBarEl.addEventListener('wheel', (e) => {
+    if (state.mode !== 'explore') return;
+    e.preventDefault();
+    stopWalk();
+    const dir = e.deltaY > 0 ? 1 : -1;
+    state.activeDegree = (state.activeDegree + dir + 7) % 7;
+    const items = computeDiatonicSet();
+    renderAll(items);
+    playDyad(items[state.activeDegree].lowMidi, items[state.activeDegree].highMidi);
+  }, { passive: false });
+
+  const progGridEl = document.getElementById('progGrid');
+  progGridEl.addEventListener('wheel', (e) => {
+    const cards = Array.from(progGridEl.querySelectorAll('.prog-step'));
+    if (!cards.length) return;
+    e.preventDefault();
+    stopWalk();
+    const dir = e.deltaY > 0 ? 1 : -1;
+    state.activeProgIndex = (state.activeProgIndex + dir + cards.length) % cards.length;
+    cards[state.activeProgIndex].click();
+  }, { passive: false });
+
+  document.getElementById('playCurrentBtn').addEventListener('click', () => {
+    const items = computeDiatonicSet();
+    const cur = items[state.activeDegree];
+    playDyad(cur.lowMidi, cur.highMidi);
+  });
+
+  document.getElementById('walkScaleBtn').addEventListener('click', () => {
+    stopWalk();
+    let step = 0;
+    const run = () => {
+      const items = computeDiatonicSet();
+      state.activeDegree = step;
+      renderAll(items);
+      playDyad(items[step].lowMidi, items[step].highMidi);
+      step++;
+      if (step < 7) {
+        state.walkTimer = setTimeout(run, 650);
+      }
+    };
+    run();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopWalk();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      ['explore','quiz-shape','quiz-fret','quiz-ear','prog'].forEach(m => {
+        document.getElementById('panel-' + m).classList.toggle('hidden', m !== state.mode);
+      });
+      if (state.mode === 'quiz-shape') nextShapeQuiz();
+      if (state.mode === 'quiz-fret') nextFretQuiz();
+      if (state.mode === 'quiz-ear') nextEarQuiz();
+      if (state.mode === 'prog') renderProgression();
+      if (state.mode === 'explore') refresh();
+    });
+  });
+
+  window.addEventListener('keydown', e => {
+    if (state.mode !== 'explore') return;
+    if (e.key >= '1' && e.key <= '7') {
+      state.activeDegree = parseInt(e.key, 10) - 1;
+      const items = computeDiatonicSet();
+      renderAll(items);
+      playDyad(items[state.activeDegree].lowMidi, items[state.activeDegree].highMidi);
+    } else if (e.code === 'Space') {
+      e.preventDefault();
+      const items = computeDiatonicSet();
+      const cur = items[state.activeDegree];
+      playDyad(cur.lowMidi, cur.highMidi);
+    }
+  });
+}
+
+function stopWalk() {
+  if (state.walkTimer) {
+    clearTimeout(state.walkTimer);
+    state.walkTimer = null;
+  }
+}
+
+function drawFretboard(highlight = null, fretQuizMode = false) {
+  const svg = document.getElementById('fretboard');
+  svg.innerHTML = '';
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const numFrets = 19;
+  const leftMargin = 62;
+  const topMargin = 26;
+  const fretW = 49;
+  const strGap = 32;
+
+  const inlays = [3, 5, 7, 9, 12, 15, 17, 19];
+
+  const bg = document.createElementNS(NS, 'rect');
+  bg.setAttribute('x', leftMargin);
+  bg.setAttribute('y', topMargin - 10);
+  bg.setAttribute('width', numFrets * fretW);
+  bg.setAttribute('height', 5 * strGap + 20);
+  bg.setAttribute('rx', 6);
+  bg.setAttribute('fill', '#1e222d');
+  svg.appendChild(bg);
+
+  inlays.forEach(f => {
+    const cx = leftMargin + (f - 0.5) * fretW;
+    if (f === 12) {
+      [1.5, 3.5].forEach(row => {
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', cx);
+        c.setAttribute('cy', topMargin + row * strGap);
+        c.setAttribute('r', 5);
+        c.setAttribute('fill', '#333b4f');
+        svg.appendChild(c);
+      });
+    } else {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', cx);
+      c.setAttribute('cy', topMargin + 2.5 * strGap);
+      c.setAttribute('r', 5);
+      c.setAttribute('fill', '#333b4f');
+      svg.appendChild(c);
+    }
+  });
+
+  for (let f = 0; f <= numFrets; f++) {
+    const x = leftMargin + f * fretW;
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', x);
+    line.setAttribute('y1', topMargin - 10);
+    line.setAttribute('x2', x);
+    line.setAttribute('y2', topMargin + 5 * strGap + 10);
+    line.setAttribute('stroke', f === 0 ? '#cbd5e1' : '#475569');
+    line.setAttribute('stroke-width', f === 0 ? 5 : 1.5);
+    svg.appendChild(line);
+
+    if (f > 0) {
+      const txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', leftMargin + (f - 0.5) * fretW);
+      txt.setAttribute('y', topMargin + 5 * strGap + 28);
+      txt.setAttribute('fill', '#949eb5');
+      txt.setAttribute('font-size', '11');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.textContent = f;
+      svg.appendChild(txt);
+    }
+  }
+
+  for (let s = 0; s < 6; s++) {
+    const y = topMargin + (5 - s) * strGap;
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', leftMargin);
+    line.setAttribute('y1', y);
+    line.setAttribute('x2', leftMargin + numFrets * fretW);
+    line.setAttribute('y2', y);
+    line.setAttribute('stroke', '#94a3b8');
+    line.setAttribute('stroke-width', 1 + (5 - s) * 0.35);
+    svg.appendChild(line);
+
+    const lbl = document.createElementNS(NS, 'text');
+    lbl.setAttribute('x', leftMargin - 12);
+    lbl.setAttribute('y', y + 4);
+    lbl.setAttribute('fill', '#cbd5e1');
+    lbl.setAttribute('font-size', '12');
+    lbl.setAttribute('font-weight', 'bold');
+    lbl.setAttribute('text-anchor', 'end');
+    lbl.textContent = STRING_NAMES[s];
+    svg.appendChild(lbl);
+  }
+
+  if (!fretQuizMode && highlight && highlight.showScaleContext) {
+    const rootPc = getKeyRootPc();
+    const scaleOffsets = SCALES[state.scale];
+    const [lowStrIdx, highStrIdx] = STRING_PAIRS[state.stringPair];
+    [lowStrIdx, highStrIdx].forEach(sIdx => {
+      const openMidi = STRING_TUNING[sIdx];
+      const y = topMargin + (5 - sIdx) * strGap;
+      for (let f = 0; f <= numFrets; f++) {
+        const pc = ((openMidi + f - rootPc) % 12 + 12) % 12;
+        if (scaleOffsets.includes(pc)) {
+          const cx = f === 0 ? leftMargin - 2 : leftMargin + (f - 0.5) * fretW;
+          const c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', cx);
+          c.setAttribute('cy', y);
+          c.setAttribute('r', 8);
+          c.setAttribute('fill', '#334155');
+          svg.appendChild(c);
+        }
+      }
+    });
+  }
+
+  if (fretQuizMode && highlight) {
+    const sIdx = highlight.highStrIdx;
+    const y = topMargin + (5 - sIdx) * strGap;
+    for (let f = 1; f <= numFrets; f++) {
+      const cx = leftMargin + (f - 0.5) * fretW;
+      const hit = document.createElementNS(NS, 'circle');
+      hit.setAttribute('cx', cx);
+      hit.setAttribute('cy', y);
+      hit.setAttribute('r', 13);
+      hit.setAttribute('fill', 'rgba(59,130,246,0.18)');
+      hit.setAttribute('stroke', '#3b82f6');
+      hit.setAttribute('stroke-dasharray', '3,2');
+      hit.style.cursor = 'pointer';
+      hit.addEventListener('click', () => handleFretGuess(f));
+      svg.appendChild(hit);
+    }
+  }
+
+  if (highlight) {
+    const x1 = highlight.lowFret === 0 ? leftMargin : leftMargin + (highlight.lowFret - 0.5) * fretW;
+    const y1 = topMargin + (5 - highlight.lowStrIdx) * strGap;
+    const x2 = highlight.highFret === 0 ? leftMargin : leftMargin + (highlight.highFret - 0.5) * fretW;
+    const y2 = topMargin + (5 - highlight.highStrIdx) * strGap;
+
+    const qualityColor =
+      highlight.code === 'M' ? '#38bdf8' :
+      highlight.code === 'm' ? '#fb923c' :
+      highlight.code === 'P' ? '#34d399' : '#f43f5e';
+
+    if (!highlight.hideHigh) {
+      const conn = document.createElementNS(NS, 'line');
+      conn.setAttribute('x1', x1);
+      conn.setAttribute('y1', y1);
+      conn.setAttribute('x2', x2);
+      conn.setAttribute('y2', y2);
+      conn.setAttribute('stroke', qualityColor);
+      conn.setAttribute('stroke-width', 4);
+      svg.appendChild(conn);
+    }
+
+    drawNoteDot(svg, NS, x1, y1, '#facc15', '#111827', highlight.lowNote);
+
+    if (!highlight.hideHigh) {
+      drawNoteDot(svg, NS, x2, y2, qualityColor, '#0f172a', highlight.highNote);
+    }
+  }
+}
+
+function drawNoteDot(svg, NS, cx, cy, fill, textColor, label) {
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', cx);
+  c.setAttribute('cy', cy);
+  c.setAttribute('r', 13);
+  c.setAttribute('fill', fill);
+  c.setAttribute('stroke', '#fff');
+  c.setAttribute('stroke-width', 1.5);
+  svg.appendChild(c);
+
+  const t = document.createElementNS(NS, 'text');
+  t.setAttribute('x', cx);
+  t.setAttribute('y', cy + 4);
+  t.setAttribute('fill', textColor);
+  t.setAttribute('font-size', '11');
+  t.setAttribute('font-weight', '800');
+  t.setAttribute('text-anchor', 'middle');
+  t.textContent = label;
+  svg.appendChild(t);
+}
+
+function renderAll(items = computeDiatonicSet()) {
+  const intLabel = document.getElementById('intervalSelect').selectedOptions[0].textContent.split(' ')[0];
+  const scaleLabel = document.getElementById('scaleSelect').selectedOptions[0].textContent.split(' ')[0];
+  document.getElementById('seqTitle').textContent = `Diatonic ${intLabel} in ${state.key} ${scaleLabel}`;
+  document.getElementById('seqFormula').textContent = 'Sequence: ' + items.map(i => i.code).join(' – ');
+
+  const container = document.getElementById('degreeCards');
+  container.innerHTML = '';
+  items.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'deg-card' + (idx === state.activeDegree ? ' active' : '');
+    card.innerHTML = `
+      <div class="deg-num">Step ${item.degree}</div>
+      <div class="deg-qual q-${item.code}">${item.code}</div>
+      <div class="deg-notes">${item.lowNote} + ${item.highNote}</div>
+    `;
+    card.addEventListener('click', () => {
+      stopWalk();
+      state.activeDegree = idx;
+      renderAll(items);
+      playDyad(item.lowMidi, item.highMidi);
+    });
+    container.appendChild(card);
+  });
+
+  const activeItem = items[state.activeDegree];
+  drawFretboard({ ...activeItem, showScaleContext: true }, false);
+}
+
+function refresh() {
+  if (state.mode === 'explore') renderAll();
+  if (state.mode === 'prog') renderProgression();
+}
+
+/* --- QUIZ 2: SHAPE & QUALITY --- */
+let shapeQuiz = { score: 0, total: 0, streak: 0, answer: null, answered: false };
+
+function nextShapeQuiz() {
+  const pairKeys = Object.keys(STRING_PAIRS);
+  const randPair = pairKeys[Math.floor(Math.random() * pairKeys.length)];
+  const [lowStrIdx, highStrIdx] = STRING_PAIRS[randPair];
+  const lowFret = 2 + Math.floor(Math.random() * 10);
+  const semitones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11][Math.floor(Math.random() * 11)];
+
+  const lowMidi = STRING_TUNING[lowStrIdx] + lowFret;
+  const highMidi = lowMidi + semitones;
+  const highFret = highMidi - STRING_TUNING[highStrIdx];
+
+  if (highFret < 1 || highFret > 18) return nextShapeQuiz();
+
+  const info = INTERVAL_LABELS[semitones];
+  shapeQuiz.answer = info.name;
+  shapeQuiz.answered = false;
+
+  document.getElementById('qShapeFeedback').textContent = '';
+  document.getElementById('qShapePrompt').textContent = `Identify the interval shape on strings ${STRING_NAMES[lowStrIdx]} & ${STRING_NAMES[highStrIdx]}:`;
+
+  drawFretboard({
+    lowStrIdx, highStrIdx, lowFret, highFret,
+    lowNote: noteName(lowMidi), highNote: noteName(highMidi),
+    code: info.code
+  });
+  playDyad(lowMidi, highMidi);
+
+  const allNames = Object.values(INTERVAL_LABELS).map(v => v.name);
+  const choices = new Set([info.name]);
+  while (choices.size < 4) {
+    choices.add(allNames[Math.floor(Math.random() * allNames.length)]);
+  }
+
+  const optDiv = document.getElementById('qShapeOptions');
+  optDiv.innerHTML = '';
+  [...choices].sort(() => Math.random() - 0.5).forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'action-btn';
+    b.textContent = ch;
+    b.addEventListener('click', () => {
+      if (shapeQuiz.answered) return;
+      shapeQuiz.answered = true;
+      shapeQuiz.total++;
+      const fb = document.getElementById('qShapeFeedback');
+      if (ch === shapeQuiz.answer) {
+        shapeQuiz.score++;
+        shapeQuiz.streak++;
+        fb.style.color = '#34d399';
+        fb.textContent = 'Correct! ' + shapeQuiz.answer;
+      } else {
+        shapeQuiz.streak = 0;
+        fb.style.color = '#f43f5e';
+        fb.textContent = 'Not quite — that shape is a ' + shapeQuiz.answer;
+      }
+      document.getElementById('qShapeScore').textContent = shapeQuiz.score;
+      document.getElementById('qShapeTotal').textContent = shapeQuiz.total;
+      document.getElementById('qShapeStreak').textContent = shapeQuiz.streak;
+    });
+    optDiv.appendChild(b);
+  });
+}
+document.getElementById('qShapeNext').addEventListener('click', nextShapeQuiz);
+
+/* --- QUIZ 3: FRETBOARD SPOTTER --- */
+let fretQuiz = { score: 0, total: 0, streak: 0, target: null, answered: false };
+
+function nextFretQuiz() {
+  const items = computeDiatonicSet();
+  const item = items[Math.floor(Math.random() * items.length)];
+  if (item.highFret < 1 || item.highFret > 19) return nextFretQuiz();
+
+  fretQuiz.target = item;
+  fretQuiz.answered = false;
+  document.getElementById('qFretFeedback').textContent = '';
+  document.getElementById('qFretPrompt').textContent =
+    `Root is ${item.lowNote} on string ${STRING_NAMES[item.lowStrIdx]} (fret ${item.lowFret}). Click the fret for ${item.qualityName} on string ${STRING_NAMES[item.highStrIdx]}!`;
+
+  drawFretboard({ ...item, hideHigh: true }, true);
+  playMidiNote(item.lowMidi, 0, 0.7);
+}
+
+function handleFretGuess(clickedFret) {
+  if (fretQuiz.answered) return;
+  fretQuiz.answered = true;
+  fretQuiz.total++;
+  const t = fretQuiz.target;
+  const fb = document.getElementById('qFretFeedback');
+
+  if (clickedFret === t.highFret) {
+    fretQuiz.score++;
+    fretQuiz.streak++;
+    fb.style.color = '#34d399';
+    fb.textContent = `Spot on! Fret ${t.highFret} (${t.highNote}) forms a ${t.qualityName}.`;
+  } else {
+    fretQuiz.streak = 0;
+    fb.style.color = '#f43f5e';
+    fb.textContent = `You clicked fret ${clickedFret}. The ${t.qualityName} is on fret ${t.highFret} (${t.highNote}).`;
+  }
+  drawFretboard({ ...t, hideHigh: false }, false);
+  playDyad(t.lowMidi, t.highMidi);
+
+  document.getElementById('qFretScore').textContent = fretQuiz.score;
+  document.getElementById('qFretTotal').textContent = fretQuiz.total;
+  document.getElementById('qFretStreak').textContent = fretQuiz.streak;
+}
+document.getElementById('qFretNext').addEventListener('click', nextFretQuiz);
+
+/* --- QUIZ 4: EAR TRAINER --- */
+let earQuiz = { score: 0, total: 0, streak: 0, current: null, answered: false };
+
+function nextEarQuiz() {
+  const semitones = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11][Math.floor(Math.random() * 11)];
+  const lowMidi = 50 + Math.floor(Math.random() * 12);
+  const highMidi = lowMidi + semitones;
+  const info = INTERVAL_LABELS[semitones];
+
+  earQuiz.current = { lowMidi, highMidi, answer: info.name };
+  earQuiz.answered = false;
+  document.getElementById('qEarFeedback').textContent = '';
+
+  playDyad(lowMidi, highMidi);
+
+  const allNames = Object.values(INTERVAL_LABELS).map(v => v.name);
+  const choices = new Set([info.name]);
+  while (choices.size < 4) {
+    choices.add(allNames[Math.floor(Math.random() * allNames.length)]);
+  }
+
+  const optDiv = document.getElementById('qEarOptions');
+  optDiv.innerHTML = '';
+  [...choices].sort(() => Math.random() - 0.5).forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'action-btn';
+    b.textContent = ch;
+    b.addEventListener('click', () => {
+      if (earQuiz.answered) return;
+      earQuiz.answered = true;
+      earQuiz.total++;
+      const fb = document.getElementById('qEarFeedback');
+      if (ch === earQuiz.current.answer) {
+        earQuiz.score++;
+        earQuiz.streak++;
+        fb.style.color = '#34d399';
+        fb.textContent = 'Correct! You heard a ' + earQuiz.current.answer;
+      } else {
+        earQuiz.streak = 0;
+        fb.style.color = '#f43f5e';
+        fb.textContent = 'Missed — that interval was a ' + earQuiz.current.answer;
+      }
+      document.getElementById('qEarScore').textContent = earQuiz.score;
+      document.getElementById('qEarTotal').textContent = earQuiz.total;
+      document.getElementById('qEarStreak').textContent = earQuiz.streak;
+    });
+    optDiv.appendChild(b);
+  });
+}
+document.getElementById('qEarReplay').addEventListener('click', () => {
+  if (earQuiz.current) playDyad(earQuiz.current.lowMidi, earQuiz.current.highMidi);
+});
+document.getElementById('qEarNext').addEventListener('click', nextEarQuiz);
+
+/* --- MODE 5: PROGRESSION LAB --- */
+const ROMANS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+function renderProgression() {
+  const items = computeDiatonicSet();
+  const seq = document.getElementById('progSelect').value.split('-').map(n => parseInt(n, 10) - 1);
+  const grid = document.getElementById('progGrid');
+  grid.innerHTML = '';
+  state.activeProgIndex = 0;
+
+  seq.forEach((degIdx, i) => {
+    const item = items[degIdx];
+    const div = document.createElement('div');
+    div.className = 'prog-step' + (i === 0 ? ' active' : '');
+    div.innerHTML = `
+      <div style="font-size:0.75rem; color:var(--muted);">${ROMANS[degIdx]}</div>
+      <div style="font-weight:800; font-size:1rem;" class="q-${item.code}">${item.code} (${item.lowNote}+${item.highNote})</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Frets ${item.lowFret} &amp; ${item.highFret}</div>
+    `;
+    div.addEventListener('click', () => {
+      state.activeProgIndex = i;
+      document.querySelectorAll('.prog-step').forEach(el => el.classList.remove('active'));
+      div.classList.add('active');
+      drawFretboard({ ...item, showScaleContext: true }, false);
+      playDyad(item.lowMidi, item.highMidi);
+    });
+    grid.appendChild(div);
+  });
+
+  if (seq.length > 0) {
+    drawFretboard({ ...items[seq[0]], showScaleContext: true }, false);
+  }
+}
+
+document.getElementById('progSelect').addEventListener('change', () => {
+  renderProgression();
+  const items = computeDiatonicSet();
+  const seq = document.getElementById('progSelect').value.split('-').map(n => parseInt(n, 10) - 1);
+  if (seq.length > 0) playDyad(items[seq[0]].lowMidi, items[seq[0]].highMidi);
+});
+
+document.getElementById('playProgBtn').addEventListener('click', () => {
+  stopWalk();
+  const items = computeDiatonicSet();
+  const seq = document.getElementById('progSelect').value.split('-').map(n => parseInt(n, 10) - 1);
+  const cards = document.querySelectorAll('.prog-step');
+  let i = 0;
+  const stepPlay = () => {
+    cards.forEach(c => c.classList.remove('active'));
+    if (cards[i]) cards[i].classList.add('active');
+    state.activeProgIndex = i;
+    const item = items[seq[i]];
+    drawFretboard({ ...item, showScaleContext: true }, false);
+    playDyad(item.lowMidi, item.highMidi);
+    i++;
+    if (i < seq.length) state.walkTimer = setTimeout(stepPlay, 750);
+  };
+  stepPlay();
+});
+
+initSelectors();
+renderAll();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
+</body>
+</html>
+
