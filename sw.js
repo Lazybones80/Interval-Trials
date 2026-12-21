@@ -1,4 +1,4 @@
-const CACHE = 'interval-trials-v6';
+const CACHE = 'interval-trials-v7';
 const ASSETS = [
   './',
   './index.html',
